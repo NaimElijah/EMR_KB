@@ -39,8 +39,18 @@ record ClusterPlan(
     /** The Learner Lab allows 9 running instances, and one of them is the primary node. */
     private static final int MAX_WORKERS = 8;
 
-    /** One for each processor of an m4.large. */
+    /**
+     * As many as fit into an m4.large: EMR gives tasks 6 GB of its memory, and a reducer takes 3.
+     * The application master also takes 3, so the last reducer starts when another one ends.
+     */
     private static final int REDUCERS_PER_WORKER = 2;
+
+    /**
+     * Starts the reducers of the count job when all mappers have finished, and not after 5% of
+     * them, which is Hadoop's default. A waiting reducer holds the memory of two mappers.
+     */
+    private static final String REDUCERS_AFTER_MAPPERS =
+            "mapreduce.job.reduce.slowstart.completedmaps=1.0";
 
     /**
      * A mapper reads at least 256 MB of the corpus. With Hadoop's usual smaller splits, starting
@@ -141,7 +151,7 @@ record ClusterPlan(
                 step(
                         version.label + ": count",
                         version.countJob,
-                        List.of(reducers, aggregation, splitSize),
+                        List.of(reducers, aggregation, splitSize, REDUCERS_AFTER_MAPPERS),
                         corpus,
                         folder + "/counts"),
                 step(

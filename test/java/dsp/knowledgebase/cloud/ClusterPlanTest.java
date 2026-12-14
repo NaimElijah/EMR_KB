@@ -44,6 +44,8 @@ class ClusterPlanTest {
                         "knowledgebase.local.aggregation=true",
                         "-D",
                         "mapreduce.input.fileinputformat.split.minsize=268435456",
+                        "-D",
+                        "mapreduce.job.reduce.slowstart.completedmaps=1.0",
                         CORPUS,
                         "s3://our-bucket/small/pairs/counts"),
                 argumentsOfStep(request, 0));
@@ -112,6 +114,16 @@ class ClusterPlanTest {
         assertEquals("emr-7.14.0", request.releaseLabel());
         assertEquals("m4.large", request.instances().masterInstanceType());
         assertEquals("m4.large", request.instances().slaveInstanceType());
+    }
+
+    @Test
+    void GivenAnyPlan_WhenToRequest_ThenLogsAreKeptAndTheDefaultRolesAndZoneAreUsed() {
+        RunJobFlowRequest request = plan("our-bucket", "small", CORPUS, "2", "pairs").toRequest();
+
+        assertEquals("s3://our-bucket/small/logs/", request.logUri());
+        assertEquals("EMR_DefaultRole", request.serviceRole());
+        assertEquals("EMR_EC2_DefaultRole", request.jobFlowRole());
+        assertEquals("us-east-1a", request.instances().placement().availabilityZone());
     }
 
     @Test
