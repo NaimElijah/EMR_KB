@@ -1,0 +1,27 @@
+# Secrets and local configuration: never committed.
+.env
+.env.*
+!.env.example
+*.env
+*.pem
+*.ppk
+id_rsa*
+.aws/
+credentials*
+*accessKeys*.csv
+
+# Names and student ids: they go into the submission zip, never into the public repository.
+/team.txt
+
+# Build output and local logs.
+target/
+*.log
+
+# IDE state.
+.idea/
+.vscode/
+
+# Files downloaded from a cluster, and the submission archive.
+/logs/
+/output/
+*.zip

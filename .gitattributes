@@ -1,0 +1,6 @@
+# Linux line ends everywhere, also in a Windows checkout: the code runs in Linux containers, the
+# format check rejects Windows line ends, and the test data is compared byte by byte.
+* text=auto eol=lf
+
+*.gz binary
+*.pdf binary

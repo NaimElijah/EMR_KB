@@ -1,0 +1,29 @@
+# Builds and tests the project in the Java version that EMR 7.14 runs. Hadoop's local mode needs Linux,
+# so this also makes the tests work on Windows.
+services:
+  build:
+    image: maven:3.10.2-amazoncorretto-17@sha256:eac93ab645128cce2b0b579f9dce8b3758ee81cb2c16d5feb71a685debfd750d
+    working_dir: /project
+    volumes:
+      - .:/project
+      - maven-repository:/root/.m2
+    command: mvn --batch-mode --no-transfer-progress verify
+  format:
+    extends: build
+    command: mvn --batch-mode --no-transfer-progress spotless:apply
+  # Starts a cluster on AWS, which costs money. The build and its tests run first, in their own
+  # container, so that no build plugin can read the AWS credentials.
+  launch:
+    extends: build
+    depends_on:
+      build:
+        condition: service_completed_successfully
+    volumes:
+      - ~/.aws/credentials:/root/.aws/credentials:ro
+    environment:
+      - AWS_PROFILE
+    entrypoint: ["bash", "scripts/launch.sh"]
+    command: []
+
+volumes:
+  maven-repository:
