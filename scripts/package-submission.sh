@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds target/submission.zip from the last commit, plus the output files in output/ if that folder
-# exists. Run it from the project folder, in Git Bash or on
-# Linux. Needs git and the jar tool of any JDK.
+# exists. Run it from the project folder, in Git Bash or on Linux. Needs git and the jar tool of any
+# JDK.
 #
 # The README in the zip must list our usernames, names and ids. They come from team.txt, which git
 # ignores, because the repository may be public. Copy team.txt.example to team.txt and fill it in.

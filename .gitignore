@@ -5,13 +5,16 @@
 *.env
 *.pem
 *.ppk
-id_rsa*
+id_*
 .aws/
-credentials*
+*credentials*
 *accessKeys*.csv
+rootkey*.csv
 
 # Names and student ids: they go into the submission zip, never into the public repository.
-/team.txt
+team*.txt*
+!team.txt.example
+/submission*/
 
 # Build output and local logs.
 target/

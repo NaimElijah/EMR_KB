@@ -12,7 +12,7 @@ services:
     extends: build
     command: mvn --batch-mode --no-transfer-progress spotless:apply
   # Starts a cluster on AWS, which costs money. The build and its tests run first, in their own
-  # container, so that no build plugin can read the AWS credentials.
+  # container, which cannot read the AWS credentials.
   launch:
     extends: build
     depends_on:
