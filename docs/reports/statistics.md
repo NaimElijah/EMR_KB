@@ -1,12 +1,12 @@
 # Statistics
 
-Key-value records sent from the mappers to the reducers in the full run, their size, and the number of different keys. Unless noted, all numbers are Hadoop's own counters from the logs of the cluster (`s3://emr-kb-9fa74d1c/full/logs/`).
+Key-value records sent from the mappers to the reducers in the full run, their size, and the number of different keys. Unless noted, all numbers are Hadoop's own counters from the logs of the cluster (`s3://emr-kb-9fa74d1c/full/logs/`). The bucket is private, so [full-run-counters.tsv](full-run-counters.tsv) has the counters of all 12 jobs.
 
 - **Run:** 2026-12-14, the whole corpus (12,368,376,963 rows, 122 GB), once per version.
 - **Cluster:** EMR 7.14.0, 1 primary and 8 worker nodes, all `m4.large`, 16 reducers.
 - **Duration and cost:** 2 hours 59 minutes for all four versions, about $3.50 at $0.13 per machine hour.
 
-All four versions wrote exactly the same output: 5,688,265 trigrams.
+All four versions wrote exactly the same list of 5,688,265 trigrams.
 
 ## Count job: pairs against stripes
 
@@ -43,9 +43,9 @@ Shared by both versions. There is nothing to aggregate, because every key is dif
 
 | Records sent | Size before compression | Size sent (compressed) | Different keys | Time |
 |---|---|---|---|---|
-| 5,688,265 | 174,435,783 B | 94.4 MB | 5,688,265 | 6:06 to 6:24 |
+| 5,688,265 | 174,435,783 B | 94,378,857 to 94,390,436 B | 5,688,265 | 6:06 to 6:24 |
 
-More than 4 of those minutes went into choosing the alphabetical ranges, which the job did twice and from 10 files. The code now does it once, from 2 files. In a later check on the same data this took 27 seconds and gave the same output.
+More than 4 of those minutes went into choosing the alphabetical ranges, which the job did twice and from 10 files. The code now does it once, from 2 files. In a later check on the same data, choosing the ranges took 27 seconds and the output was the same.
 
 ## What the numbers show
 
@@ -71,11 +71,11 @@ Stripes has 2.8 times fewer keys, but with local aggregation it sends only 8% fe
 
 The reason is the order of the corpus. It consists of about 200 alphabetical files joined together, and the trigrams of one word pair are scattered over all of them. A mapper rarely sees two trigrams of the same pair in a row, so most stripes hold a single word. In running text, where Lin measured a large advantage for stripes, one pair meets many neighbours in every mapper.
 
-Without local aggregation, both send one record per row. Stripes is then slightly larger, because each value also carries the size of its table.
+Without local aggregation, both send one record per row. Stripes is then slightly larger before compression, because each value also carries the size of its table.
 
 ### The memory assumption of stripes holds
 
-The largest table in a reducer (`Hsum`) was that of `united states`, with 7,058 different next words, followed by `new york` with 6,874. At roughly 100 bytes each, that is under 1 MB.
+According to the log lines of the reducers, the largest table (`Hsum`) was that of `united states`, with 7,058 different next words, followed by `new york` with 6,874. At roughly 100 bytes each, that is under 1 MB.
 
 ## Other counters
 
@@ -86,4 +86,4 @@ The largest table in a reducer (`Hsum`) was that of `united states`, with 7,058 
 | Occurrences in odd years (part 1) | 572,972,156 (49.4%) |
 | Trigrams left out because of 0/0 | 6,755 (0.12%) |
 | Their occurrences | 167,202,892 (14.4%) |
-| Malformed rows | 0 |
+| Malformed rows | 0 (Hadoop does not print a counter that stays 0) |

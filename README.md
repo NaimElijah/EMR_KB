@@ -32,7 +32,7 @@ It does not predict words itself, and it does not estimate trigrams that are mis
 
 The output of the full run is in the `output/` folder of the submitted zip: 16 text files that form one sorted list when read in order. It is too large for the repository.
 
-The same files are on S3. Pairs and stripes are identical. The bucket is private, so opening these links needs access to our AWS account.
+The same list is on S3, once from pairs and once from stripes. Only the borders between the 16 files differ, because the sort job chooses them from a random sample. The bucket is private, so opening these links needs access to our AWS account.
 
 | Version | Location |
 |---|---|
@@ -60,7 +60,7 @@ flowchart LR
 |---|---|---|
 | **1. Count, pairs** | `w1 w2 w3` → its count in each half | Adds up the counts |
 | **1. Count, stripes** | `w1 w2` → a table of next words with their counts | Merges the tables of one word pair |
-| **2. Join** | Each trigram to the reducer of its total count `r`, and its share of the sums for `r` | Receives the sums first, computes the probability once, and streams the trigrams through |
+| **2. Join** | Each trigram to the reducer of its total count `r`, and its share of the sums for `r` | Receives the sums first, so it knows the probability before the trigrams stream through |
 | **3. Sort** | `(w1 w2, probability, w3)` | Writes one alphabetical range, already sorted by the shuffle |
 
 How each step works, what it holds in memory and a worked example by hand: [design](docs/design/knowledge-base-design.md).
@@ -78,6 +78,8 @@ docker compose run --rm build
 This compiles the code, runs all tests (including all three jobs on real corpus rows, in Hadoop's local mode) and creates `target/knowledge-base.jar`.
 
 ### Run on EMR
+
+The cluster runs EMR 7.14.0, which has Hadoop 3.4.2 and Java 17, on `m4.large` machines ([why not Hadoop 2.6.0](docs/ADRs/ADR-006-run-on-emr-7-14.md)).
 
 > [!WARNING]
 > This starts paid machines. Our full run of all four versions used 9 `m4.large` for 3 hours and cost about $3.50.
@@ -108,7 +110,7 @@ This compiles the code, runs all tests (including all three jobs on real corpus 
 
 The command first builds and tests the code, which takes about two minutes. It starts nothing if a test fails, or if the bucket or the corpus does not exist. It uses the `default` AWS profile unless you set `AWS_PROFILE`.
 
-It returns when the cluster is starting. The cluster shuts itself down after the last step, or as soon as a step fails. Results are in `s3://<bucket>/<run name>/<version>/output/`, and the statistics are in the logs under `s3://<bucket>/<run name>/logs/`.
+It returns when the cluster is starting. The cluster shuts itself down after the last step, or as soon as a step fails. Check in the EMR console that it did, because a step that hangs would keep the machines running. Results are in `s3://<bucket>/<run name>/<version>/output/`, and the statistics are in the logs under `s3://<bucket>/<run name>/logs/`.
 
 ### Run a single job
 
@@ -133,12 +135,12 @@ The script needs Git Bash or Linux, and all changes committed. It writes `target
 - **The two halves** are the books of even years and the books of odd years. Each book falls in one half, and the halves are almost equal (50.6% and 49.4%).
 - **Words** are lower-cased, and only trigrams of three English words are kept. A trigram with a stop word is removed. The list is the provided one with [documented changes](docs/ADRs/ADR-005-filter-words.md).
 - **Local aggregation** happens inside the count mapper, which remembers one key at a time, and in a combiner in the join.
-- **Memory:** pairs holds nothing that grows with the corpus. Stripes holds one table of next words per reducer, at most 7,058 words in the full run. No version holds a list of the trigrams with the same `r`.
+- **Memory:** pairs holds nothing that grows with the corpus. Stripes holds the next words of one word pair at a time, at most 7,058 in the full run. No version holds a list of the trigrams with the same `r`.
 - **The join and sort jobs are shared**, because pairs and stripes are two ways of counting and the counting is done by then ([ADR-003](docs/ADRs/ADR-003-share-join-and-sort-jobs.md)).
 
 ## Results
 
-- [Statistics](docs/reports/statistics.md): records, sizes and distinct keys for pairs and stripes, with and without local aggregation.
+- [Statistics](docs/reports/statistics.md): records, sizes and distinct keys for pairs and stripes, with and without local aggregation. The [raw counters](docs/reports/full-run-counters.tsv) are from the Hadoop logs.
 - [Analysis](docs/reports/analysis.md): 10 word pairs with their top 5 next words, and whether they make sense.
 - [Small run](docs/reports/small-run.md): the first test on EMR, with 1% of the corpus.
 

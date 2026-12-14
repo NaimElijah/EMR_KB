@@ -17,7 +17,8 @@ import org.slf4j.LoggerFactory;
  * every third word seen after them.
  *
  * <p>Assumes that the stripe of one word pair fits in a reducer's memory. A stripe has one entry
- * per different next word, so it grows with the vocabulary and not with the length of the corpus.
+ * per different next word, so it grows with the vocabulary and not with the length of the corpus. A
+ * mapper also holds one stripe, which is never larger than the reducer's stripe for the same pair.
  */
 public final class StripesCountJob extends CountJob {
 

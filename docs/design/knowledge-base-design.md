@@ -30,10 +30,10 @@ We designed the jobs with estimates from a random sample of 280 places in the fi
 | Rows left after filtering | about 255 million | 238,855,277 (1.9%) | Even a run without local aggregation is feasible |
 | Distinct trigrams left | about 6.5 million | 5,695,020 | Everything after the count job is small |
 | `N` | about 1.4 billion | 1,160,637,002 | |
-| Occurrences in even / odd years | 50.5% / 49.5% | 50.6% / 49.4% | Splitting by year gives two equal parts |
+| Occurrences in even / odd years | 50.5% / 49.5% | 50.6% / 49.4% | Splitting by year gives two almost equal parts |
 | Most common single `r` | 1.8% of trigrams | | No reducer of the join job is overloaded |
 
-The file is about 200 alphabetical files joined together, and the trigrams of one word pair are scattered over all of them. A mapper therefore sees only 1.09 trigrams of a word pair in a row, so **stripes sends almost as many records as pairs on this input** (5.7 against 6.1 million in the full run). Lin's large gain for stripes comes from running text, where a pair repeats with many neighbours.
+The file is about 200 alphabetical files joined together, and the trigrams of one word pair are scattered over all of them. A mapper therefore sees only 1.08 trigrams of a word pair in a row, so **stripes sends almost as many records as pairs on this input** (5.7 against 6.1 million in the full run). Lin's large gain for stripes comes from running text, where a pair repeats with many neighbours.
 
 ## 3. The jobs
 
@@ -89,7 +89,7 @@ The mapper reads each trigram once and sends up to three records:
 
 - **Partition and group** by `r` only. **Sort** by `r`, then `SUMS` before `TRIGRAM`.
 - **Combiner:** adds up `SUMS` records and passes `TRIGRAM` records through.
-- **Reducer:** adds up the `SUMS` records into `N_r^0 + N_r^1` and `T_r^01 + T_r^10`. The trigrams arrive after them, so it computes P once and writes each trigram as it streams by.
+- **Reducer:** adds up the `SUMS` records into `N_r^0 + N_r^1` and `T_r^01 + T_r^10`. The trigrams arrive after them, so it knows P before the first one and writes each trigram as it streams by.
 - **0/0:** if no `SUMS` record arrived for this `r`, the trigrams are left out, and two counters record how many trigrams and occurrences were skipped.
 - The formula uses only the two sums, so four separate tables would be redundant records.
 - **Output:** key `(w1 w2, P, w3)` with no value, ready for sorting.
@@ -110,7 +110,7 @@ The mapper reads each trigram once and sends up to three records:
 | Sort | One record; one split point per reducer | One record |
 
 - **Pairs makes no memory assumption.** Nothing it holds grows with the corpus.
-- **Stripes assumes one `Hsum` fits in memory**, which the assignment allows. `Hsum` has one entry per distinct next word. In the full run the largest is `united states`, with 7,058 next words. At roughly 100 bytes each, that is under 1 MB. It grows with the vocabulary and not with the length of the corpus. Each stripes reducer logs its largest stripe.
+- **Stripes assumes one `Hsum` fits in memory**, which the assignment allows. `Hsum` has one entry per distinct next word. In the full run the largest is `united states`, with 7,058 next words. At roughly 100 bytes each, that is under 1 MB. It grows with the vocabulary and not with the length of the corpus. Each stripes reducer logs its largest stripe. A mapper also holds one stripe, with a part of the same pair's next words, so it needs no more memory than the reducer.
 - **No table from `r` to its trigrams exists anywhere.** The join streams them.
 - **Starting the sort job** holds a sample of at most 10,000 trigrams, whatever the size of the corpus, to choose the alphabetical ranges.
 
@@ -146,6 +146,21 @@ green tea cup         0.0769
 ```
 
 The count job sends 10 records without local aggregation for both versions. With it, pairs sends 5 and stripes sends 2.
+
+### The example of the assignment
+
+Page 2 of the assignment counts the word pairs of two short texts. `PipelineTestCases` runs the same counts through all three jobs, with one more word added to make trigrams.
+
+| Word pair (translated) | Part 0 | Part 1 | r |
+|---|---|---|---|
+| child allowed | 2 | 1 | 3 |
+| allowed child | 1 | 0 | 1 |
+| child forbidden | 1 | 2 | 3 |
+| forbidden child | 1 | 2 | 3 |
+| child strange | 0 | 1 | 1 |
+| strange child | 0 | 1 | 1 |
+
+The assignment gives `N = 12`, `N_1^0 = 3`, `T_1^0 = 4`, `N_1^1 = 3` and `T_1^1 = 2`. So P = (4 + 2) / (12 · (3 + 3)) = 1/12 for the three pairs with r = 1. Nothing occurs 3 times in one part, so the other three are 0/0 and left out.
 
 ## 6. Checks done on the design
 

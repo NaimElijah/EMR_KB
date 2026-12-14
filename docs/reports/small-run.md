@@ -15,9 +15,11 @@ Run on 2026-12-14 to test the jobs on a real cluster before reading the whole co
 - No malformed rows.
 - The largest stripe was `new york`, with 117 next words.
 
-## Second run with the final code
+## Second run with the faster sort
 
-After the full run we made the sort faster and the launcher safer. On the same day, the final code ran pairs and stripes on this sample again (20.5 minutes, 3 workers, about $0.18). Both outputs were identical to the first run. In the same cluster, the final code sorted the result of the full run again, also with identical output.
+After the full run we made the sort faster and the launcher safer. On the same day, the new code ran pairs and stripes on this sample again (20.5 minutes, 3 workers, about $0.18). Both outputs were identical to the first run. In the same cluster, the new code sorted the result of the full run again, also with identical output.
+
+Later changes to the launcher (a later start of the count job's reducers, and stricter checks before starting) have been tested locally but not on a cluster.
 
 ## Count job
 
@@ -44,3 +46,5 @@ The sort job sends one record per output trigram (65,200) in every version.
 ## What this predicts for the full corpus
 
 The four count jobs used about 1,070 seconds of mapper time in total. The full corpus is 100 times larger. With 8 workers and one mapper per processor, the four full counts should take about 1 hour and 50 minutes. With startup and the join and sort jobs, all four versions should take 2 to 3 hours and cost $2.50 to $3.50 with 9 machines.
+
+**What happened:** the four counts took 2 hours and 20 minutes, half an hour longer than expected. The whole run took 2 hours and 59 minutes and cost about $3.50 ([statistics](statistics.md)).

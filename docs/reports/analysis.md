@@ -144,7 +144,7 @@ The probability of a trigram with count r is built from the trigrams that occur 
 
 Only 6,755 of 5,695,020 trigrams (0.12%) are left out, but they hold 14.4% of all occurrences. The effect on predictions depends on how common the word pair is:
 
-| Word pairs | Most frequent next word left out |
+| Word pairs, by number of occurrences | Most frequent next word left out |
 |---|---|
 | All 2,044,212 counted pairs | 0.24% |
 | The 10,000 most common pairs | 38% |
@@ -168,6 +168,6 @@ Multiplying P by N gives the count that the method expects. It should be close t
 
 ## Conclusion
 
-The system decides well for most word pairs, because few of them have a very frequent next word. It fails for the most common pairs, exactly where a user would notice. The cause is the method and not the implementation: we recomputed all 5,688,265 probabilities directly from the formula with a separate program, and all were identical.
+The system decides well for most word pairs, because few of them have a very frequent next word. It fails for the most common pairs, exactly where a user would notice. The cause is the method and not the implementation: we recomputed all 5,688,265 probabilities directly from the formula with a separate program, and none differed by more than the rounding of the last digit.
 
 A practical system would fill the gap, for example by using the plain estimate r/N when no trigram occurs exactly r times. `new york city` would then come first. We did not do this, because the assignment defines the formula and the lecturer asked to ignore the 0/0 cases.
