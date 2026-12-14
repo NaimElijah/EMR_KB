@@ -177,7 +177,7 @@ abstract class PipelineTestCases {
         IOException error =
                 assertThrows(IOException.class, () -> hadoop.run(countJob(), "corpus", "counts"));
 
-        assertTrue(error.getMessage().contains("malformed"), error.getMessage());
+        assertTrue(error.getMessage().contains("1 of its rows are malformed"), error.getMessage());
         assertFalse(Files.exists(folder.resolve("counts/_corpus-total")));
     }
 
@@ -194,8 +194,21 @@ abstract class PipelineTestCases {
     }
 
     @Test
-    void GivenCorpusWithOnlyDroppedRows_WhenAllJobsRun_ThenEmptyOutput() throws Exception {
-        hadoop.writeCorpusFile("corpus/data", List.of("the black coffee\t2001\t9\t9\t9"));
+    void GivenCorpusOfWordPairs_WhenCountRuns_ThenFailsInsteadOfCountingNothing() throws Exception {
+        hadoop.writeCorpusFile("corpus/data", List.of("black coffee\t2001\t9\t9\t9"));
+
+        IOException error =
+                assertThrows(IOException.class, () -> hadoop.run(countJob(), "corpus", "counts"));
+
+        assertTrue(error.getMessage().contains("0 of its rows are malformed"), error.getMessage());
+        assertFalse(Files.exists(folder.resolve("counts/_corpus-total")));
+    }
+
+    @Test
+    void GivenOnlyTrigramsWithoutAProbability_WhenAllJobsRun_ThenEmptyOutput() throws Exception {
+        hadoop.writeCorpusFile(
+                "corpus/data",
+                List.of("black coffee cup\t2000\t1\t1\t1", "black coffee cup\t2001\t1\t1\t1"));
         hadoop.with("mapreduce.job.reduces", "2");
 
         hadoop.run(countJob(), "corpus", "counts");

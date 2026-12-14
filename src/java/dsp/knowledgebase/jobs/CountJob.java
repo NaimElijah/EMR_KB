@@ -29,8 +29,8 @@ abstract class CountJob extends KnowledgeBaseJob {
     abstract void setMapperAndReducer(Job job);
 
     /**
-     * @throws IOException if every row that should have been kept was malformed, which means the
-     *     input is not in the format of the corpus
+     * @throws IOException if no trigram was counted, which usually means that the input is not the
+     *     3-gram corpus
      */
     @Override
     final Job run(Path input, Path output)
@@ -65,11 +65,12 @@ abstract class CountJob extends KnowledgeBaseJob {
                 counters.findCounter(KnowledgeBaseCounter.EVEN_YEAR_OCCURRENCES).getValue()
                         + counters.findCounter(KnowledgeBaseCounter.ODD_YEAR_OCCURRENCES)
                                 .getValue();
-        long malformedRows = counters.findCounter(KnowledgeBaseCounter.MALFORMED_ROWS).getValue();
-        if (total == 0 && malformedRows > 0) {
+        if (total == 0) {
+            long malformedRows =
+                    counters.findCounter(KnowledgeBaseCounter.MALFORMED_ROWS).getValue();
             throw new IOException(
-                    "No trigram was counted and %d rows of %s are malformed"
-                            .formatted(malformedRows, input));
+                    "No trigram was counted in %s, and %d of its rows are malformed"
+                            .formatted(input, malformedRows));
         }
         return total;
     }

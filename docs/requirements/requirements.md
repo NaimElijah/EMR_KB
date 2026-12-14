@@ -26,6 +26,7 @@ The assignment leaves the following open, and we decided:
 
 5. Words are lower-cased, and a trigram is kept only if it has exactly three words made of the letters a-z ([ADR-005](../ADRs/ADR-005-filter-words.md)).
 6. Trigrams of one word pair with equal probabilities are ordered by `w3` ascending.
+7. A run on an input without a single kept trigram fails, because the input is then most likely not the 3-gram corpus.
 
 ## Non-functional requirements
 
@@ -49,6 +50,7 @@ The assignment leaves the following open, and we decided:
 | Stop words | `StopWordsTest`, `TrigramFilterTest` |
 | `r` and `N` over both parts, 0/0 left out, P = 0 kept | `PipelineTestCases` |
 | No redundant key-value pairs | `PipelineTestCases` (records sent by the count and join jobs) |
+| An input without kept trigrams is an error | `PipelineTestCases` |
 | Sums reach the join before the trigrams, so no list is held | `JoinRecordsTest` |
 | Cluster shuts itself down, within the lab's limits | `ClusterPlanTest` |
 | Nothing paid for after a wrong command | `ClusterLauncherTest`, `ClusterPlanTest` |
