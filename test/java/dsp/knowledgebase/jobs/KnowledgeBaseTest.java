@@ -9,6 +9,7 @@ import java.io.FileNotFoundException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -55,6 +56,36 @@ class KnowledgeBaseTest {
 
         assertEquals(1, exitCode);
         assertFalse(Files.exists(folder.resolve("counts/_corpus-total")));
+    }
+
+    /** EMR decides by the exit code of the process whether the next step may run. */
+    @Test
+    void GivenJobThatFails_WhenStartedAsAProcess_ThenProcessExitsWithOne() throws Exception {
+        LocalHadoop hadoop = new LocalHadoop(folder);
+        Files.writeString(folder.resolve("corpus"), "not a sequence file");
+        Path log = folder.resolve("log");
+
+        Process process =
+                new ProcessBuilder(
+                                Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+                                "-cp",
+                                System.getProperty("java.class.path"),
+                                KnowledgeBase.class.getName(),
+                                "count-pairs",
+                                "-D",
+                                "hadoop.tmp.dir=" + folder.resolve("hadoop-tmp"),
+                                hadoop.path("corpus").toString(),
+                                hadoop.path("counts").toString())
+                        .redirectErrorStream(true)
+                        .redirectOutput(log.toFile())
+                        .start();
+
+        boolean ended = process.waitFor(2, TimeUnit.MINUTES);
+        process.destroyForcibly(); // Does nothing if the process has ended.
+        assertTrue(ended, "The process did not end");
+        assertEquals(1, process.exitValue());
+        String output = Files.readString(log);
+        assertTrue(output.contains("not a SequenceFile"), output);
     }
 
     @Test

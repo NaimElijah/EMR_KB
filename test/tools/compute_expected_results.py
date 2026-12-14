@@ -13,14 +13,15 @@ import re
 PROJECT = pathlib.Path(__file__).resolve().parents[2]
 RESOURCES = PROJECT / "test" / "resources"
 STOP_WORDS = set((PROJECT / "src" / "resources" / "stop-words.txt").read_text("utf-8").split())
-ENGLISH_WORD = re.compile(r"[a-z]+")
+ENGLISH_WORD = re.compile(r"[A-Za-z]+")
 
 
 def kept_trigram(ngram):
-    words = ngram.lower().split(" ")
-    if len(words) != 3 or any(not ENGLISH_WORD.fullmatch(w) or w in STOP_WORDS for w in words):
+    words = ngram.split(" ")
+    if len(words) != 3 or not all(map(ENGLISH_WORD.fullmatch, words)):
         return None
-    return tuple(words)
+    trigram = tuple(word.lower() for word in words)
+    return None if STOP_WORDS.intersection(trigram) else trigram
 
 
 def count_by_part():

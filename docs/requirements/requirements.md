@@ -51,11 +51,14 @@ The assignment leaves the following open, and we decided:
 | `r` and `N` over both parts, 0/0 left out, P = 0 kept | `PipelineTestCases` |
 | No redundant key-value pairs | `PipelineTestCases` (records sent by the count and join jobs) |
 | An input without kept trigrams is an error | `PipelineTestCases` |
-| Sums reach the join before the trigrams, so no list is held | `JoinRecordsTest` |
+| A count mapper remembers one key, not a table of all keys | `PipelineTestCases` |
+| Sums reach the join before the trigrams | `JoinRecordsTest`, `PipelineTestCases` |
 | Cluster shuts itself down, within the lab's limits | `ClusterPlanTest` |
 | Nothing paid for after a wrong command | `ClusterLauncherTest`, `ClusterPlanTest` |
 
-The remaining memory rules are checked by reading the code. The [design](../design/knowledge-base-design.md) lists what each task holds in memory.
+`PipelineTestCases` holds the tests that both implementations must pass. `PairsPipelineTest` and `StripesPipelineTest` run it.
+
+The remaining memory rules, such as holding no list of trigrams for an `r`, are checked by reading the code. The [design](../design/knowledge-base-design.md) lists what each task holds in memory.
 
 ## Submission
 

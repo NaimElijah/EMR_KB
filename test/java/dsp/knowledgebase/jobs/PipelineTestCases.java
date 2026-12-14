@@ -89,6 +89,39 @@ abstract class PipelineTestCases {
         assertEquals(4, count(join, KnowledgeBaseCounter.OCCURRENCES_WITHOUT_PROBABILITY));
     }
 
+    /**
+     * The example on page 2 of the assignment, with "today" as a third word. It gives N = 12, and
+     * for trigrams that occur once N_1 = 3 and T_1 = 4 in one part, and N_1 = 3 and T_1 = 2 in the
+     * other.
+     */
+    @Test
+    void GivenExampleOfTheAssignment_WhenAllJobsRun_ThenProbabilityUsesItsNumbers()
+            throws Exception {
+        hadoop.writeCorpusFile(
+                "corpus/data",
+                List.of(
+                        "allowed child today\t2000\t1\t1\t1",
+                        "child allowed today\t2000\t2\t1\t1",
+                        "child allowed today\t2001\t1\t1\t1",
+                        "child forbidden today\t2000\t1\t1\t1",
+                        "child forbidden today\t2001\t2\t1\t1",
+                        "child strange today\t2001\t1\t1\t1",
+                        "forbidden child today\t2000\t1\t1\t1",
+                        "forbidden child today\t2001\t2\t1\t1",
+                        "strange child today\t2001\t1\t1\t1"));
+
+        hadoop.run(countJob(), "corpus", "counts");
+        Job join = hadoop.run(KnowledgeBase.jobNamed("join"), "counts", "joined");
+        hadoop.run(KnowledgeBase.jobNamed("sort"), "joined", "output");
+
+        double probability = (4.0 + 2.0) / (12 * (3 + 3));
+        assertOutput(
+                List.of("allowed child today", "child strange today", "strange child today"),
+                new double[] {probability, probability, probability});
+        // The other three occur 3 times, and nothing occurs 3 times in one part: 0/0.
+        assertEquals(3, count(join, KnowledgeBaseCounter.TRIGRAMS_WITHOUT_PROBABILITY));
+    }
+
     @Test
     void GivenLocalAggregation_WhenCountAndJoinRun_ThenOneRecordPerKeyIsSent() throws Exception {
         hadoop.writeCorpusFile("corpus/data", WORKED_EXAMPLE);
@@ -102,6 +135,53 @@ abstract class PipelineTestCases {
         assertEquals(5 + 3, recordsSentToReducers(join));
         // Sums for 1, 2 and 3, and trigrams that occur 1, 2, 3 and 4 times.
         assertEquals(3 + 4, count(join, KnowledgeBaseCounter.DISTINCT_JOIN_KEYS));
+    }
+
+    /** The mapper may remember one key only: a table of all keys would grow with the corpus. */
+    @Test
+    void GivenKeyThatReturnsAfterAnotherOne_WhenCountRuns_ThenSentAgainAndCountedOnce()
+            throws Exception {
+        hadoop.writeCorpusFile(
+                "corpus/data",
+                List.of(
+                        "black coffee cup\t2000\t1\t1\t1",
+                        "green tea cup\t2000\t1\t1\t1",
+                        "black coffee cup\t2001\t1\t1\t1"));
+
+        Job count = hadoop.run(countJob(), "corpus", "counts");
+
+        assertEquals(3, recordsSentToReducers(count));
+        assertEquals(2, count(count, TaskCounter.REDUCE_OUTPUT_RECORDS));
+    }
+
+    /** On a cluster, Hadoop runs the combiner again on records that it has already combined. */
+    @Test
+    void GivenMoreRecordsThanTheSortBufferHolds_WhenAllJobsRun_ThenRepeatedCombinerKeepsTheSums()
+            throws Exception {
+        int trigramsInBothParts = 60_000;
+        List<String> rows = new ArrayList<>();
+        for (int i = 0; i < trigramsInBothParts; i++) {
+            String trigram = "black coffee " + wordNumber(i);
+            rows.add(trigram + "\t2000\t1\t1\t1");
+            rows.add(trigram + "\t2001\t1\t1\t1");
+        }
+        rows.add("green tea cup\t2000\t1\t1\t1");
+        hadoop.writeCorpusFile("corpus/data", rows);
+
+        hadoop.run(countJob(), "corpus", "counts");
+        hadoop.with("mapreduce.task.io.sort.mb", "1");
+        Job join = hadoop.run(KnowledgeBase.jobNamed("join"), "counts", "joined");
+        hadoop.run(KnowledgeBase.jobNamed("sort"), "joined", "output");
+
+        assertTrue(
+                count(join, TaskCounter.COMBINE_INPUT_RECORDS)
+                        > count(join, TaskCounter.MAP_OUTPUT_RECORDS),
+                "The combiner did not run again, so this test proves nothing");
+        double occurrencesInOtherPart = 2.0 * trigramsInBothParts;
+        double trigrams = 2.0 * trigramsInBothParts + 1; // As many as there are occurrences.
+        assertOutput(
+                List.of("green tea cup"),
+                new double[] {occurrencesInOtherPart / trigrams / trigrams});
     }
 
     @Test
@@ -138,7 +218,7 @@ abstract class PipelineTestCases {
                 readLines("/corpus-sample-expected-counts.tsv").size() - expected.size(),
                 count(join, KnowledgeBaseCounter.TRIGRAMS_WITHOUT_PROBABILITY));
         for (Path file : hadoop.outputFiles("output")) {
-            assertTrue(Files.size(file) > 0, file + " is empty: the key ranges are not balanced");
+            assertTrue(Files.size(file) > 0, file + " is empty");
         }
     }
 
@@ -154,6 +234,28 @@ abstract class PipelineTestCases {
 
         assertOutput(List.of("black coffee cup"), new double[] {0.0});
         assertEquals(0, count(join, KnowledgeBaseCounter.TRIGRAMS_WITHOUT_PROBABILITY));
+    }
+
+    @Test
+    void GivenCountsAboveTheIntRange_WhenAllJobsRun_ThenNothingIsCutOff() throws Exception {
+        hadoop.writeCorpusFile(
+                "corpus/data",
+                List.of(
+                        "black coffee cup\t2000\t2\t1\t1",
+                        "black coffee cup\t2001\t3000000000\t1\t1",
+                        "black coffee mug\t2000\t3000000002\t1\t1",
+                        "black coffee mug\t2001\t1\t1\t1",
+                        "black coffee table\t2000\t1\t1\t1",
+                        "black coffee table\t2001\t1\t1\t1"));
+
+        hadoop.run(countJob(), "corpus", "counts");
+        hadoop.run(KnowledgeBase.jobNamed("join"), "counts", "joined");
+        hadoop.run(KnowledgeBase.jobNamed("sort"), "joined", "output");
+
+        double total = 6_000_000_007.0;
+        assertOutput(
+                List.of("black coffee table", "black coffee cup"),
+                new double[] {3_000_000_000.0 / total, 1 / total});
     }
 
     @Test
@@ -226,6 +328,15 @@ abstract class PipelineTestCases {
                     "corpus/data-" + start,
                     rows.subList(start, Math.min(start + rowsPerFile, rows.size())));
         }
+    }
+
+    /** A different word for each number, made of letters only and not a stop word. */
+    private static String wordNumber(int number) {
+        StringBuilder word = new StringBuilder("zz");
+        for (int rest = number; rest > 0; rest /= 26) {
+            word.append((char) ('a' + rest % 26));
+        }
+        return word.toString();
     }
 
     private void assertOutput(List<String> trigrams, double[] probabilities) throws IOException {

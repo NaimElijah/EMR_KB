@@ -14,22 +14,17 @@ class JoinRecordsTest {
 
     @Test
     void GivenKeysOfTwoCounts_WhenSorted_ThenSumsComeBeforeTrigramsOfTheSameCount() {
-        List<JoinKey> sorted =
+        List<String> sorted =
                 Stream.of(
                                 JoinKey.forTrigrams(10),
                                 JoinKey.forTrigrams(2),
                                 JoinKey.forSums(10),
                                 JoinKey.forSums(2))
                         .sorted()
+                        .map(JoinKey::toString) // equals() uses the order that is tested here.
                         .toList();
 
-        assertEquals(
-                List.of(
-                        JoinKey.forSums(2),
-                        JoinKey.forTrigrams(2),
-                        JoinKey.forSums(10),
-                        JoinKey.forTrigrams(10)),
-                sorted);
+        assertEquals(List.of("2 sums", "2 trigram", "10 sums", "10 trigram"), sorted);
     }
 
     @Test

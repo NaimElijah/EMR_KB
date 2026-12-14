@@ -11,21 +11,22 @@ class RankedTrigramTest {
 
     @Test
     void GivenMixedTrigrams_WhenSorted_ThenPairAscendingProbabilityDescendingNextWordAscending() {
-        List<RankedTrigram> sorted =
+        List<String> sorted =
                 Stream.of(
                                 new RankedTrigram("green tea", 0.1, "cup"),
                                 new RankedTrigram("green tea", 0.2, "leaves"),
                                 new RankedTrigram("black coffee", 0.1, "table"),
                                 new RankedTrigram("black coffee", 0.1, "cup"))
                         .sorted()
+                        .map(RankedTrigram::trigram) // equals() uses the order tested here.
                         .toList();
 
         assertEquals(
                 List.of(
-                        new RankedTrigram("black coffee", 0.1, "cup"),
-                        new RankedTrigram("black coffee", 0.1, "table"),
-                        new RankedTrigram("green tea", 0.2, "leaves"),
-                        new RankedTrigram("green tea", 0.1, "cup")),
+                        "black coffee cup",
+                        "black coffee table",
+                        "green tea leaves",
+                        "green tea cup"),
                 sorted);
     }
 
