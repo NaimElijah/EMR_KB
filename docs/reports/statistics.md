@@ -63,7 +63,14 @@ It does save other resources. Without it, the mappers sort 5.8 GB instead of 153
 
 In every version, the count job used only 57 to 60% of the workers' processor time. The counters show a likely cause: the reducers of the pairs count ran for 10,510 seconds in total. The reducers of the sort job, which receive about as many records, needed 619 seconds, so most of the 10,510 must be waiting. By default, Hadoop starts reducers when 5% of the mappers have finished, and on an `m4.large` each one holds 3 GB, the memory of two mappers ([EMR defaults](https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-hadoop-task-config.html)).
 
-The launcher now starts the reducers of the count job after the last mapper (`mapreduce.job.reduce.slowstart.completedmaps=1.0`), so that more mappers can run at once. The numbers above are from before this change. It does not change the records or the output, and we have not measured how much time it saves.
+The launcher now starts the reducers of the count job after the last mapper (`mapreduce.job.reduce.slowstart.completedmaps=1.0`), so that more mappers can run at once. The numbers above are from before this change. We then ran pairs with local aggregation again, on the same corpus and the same kind of cluster (`s3://emr-kb-9fa74d1c/late-reducers/`):
+
+| Count job, pairs with local aggregation | Time | Processor use | Mappers at once, on average | Total reducer time |
+|---|---|---|---|---|
+| Reducers start after 5% of the mappers | 34:15 | 57% | 19 | 10,510 s |
+| Reducers start after the last mapper | **26:46** | 71% | 28 | 263 s |
+
+The count took 22% less time, with the same number of records and exactly the same final output. This is a single run of one version, so we do not know the gain for the others.
 
 ### Stripes gains little over pairs here
 
