@@ -131,7 +131,8 @@ The script needs Git Bash or Linux, and all changes committed. It writes `target
 
 ## Notes on the implementation
 
-- **`r` and `N`** are totals over both halves, and trigrams whose probability is 0/0 are left out. Both follow the lecturer's answer.
+- **`r` and `N`** are totals over both halves, and trigrams whose probability is 0/0 are left out. Both follow the lecturer's answer to a student's email of 2026-12-02. A trigram whose probability is 0 is kept.
+- **An input without a single kept trigram** stops the run with an error, because it is most likely not the 3-gram corpus.
 - **The two halves** are the books of even years and the books of odd years. Each book falls in one half, and the halves are almost equal (50.6% and 49.4%).
 - **Words** are lower-cased, and only trigrams of three English words are kept. A trigram with a stop word is removed. The list is the provided one with [documented changes](docs/ADRs/ADR-005-filter-words.md).
 - **Local aggregation** happens inside the count mapper, which remembers one key at a time, and in a combiner in the join.
@@ -164,7 +165,7 @@ In short, for the count job on the whole corpus:
 | `src/resources/stop-words.txt` | Our stop-word list |
 | `test/` | Tests, and 162,005 real corpus rows with results computed separately in Python |
 | `scripts/` | Launching, and packaging the submission |
-| `docs/` | [Requirements](docs/requirements/requirements.md), [architecture](docs/architecture/architecture.md), design, decisions and reports |
+| `docs/` | The [assignment](docs/assignment2.pdf), [architecture](docs/architecture/architecture.md), design, decisions and reports |
 
 Code is formatted with `docker compose run --rm format`. The build fails if it is not.
 

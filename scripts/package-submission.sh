@@ -27,8 +27,7 @@ fi
 
 rm -rf "$FOLDER" "$ARCHIVE"
 mkdir -p "$FOLDER"
-# The lecture notes are not ours to hand in.
-git archive HEAD -- . ':!docs/DSP-lecture-notes.pdf' | tar -x -C "$FOLDER"
+git archive HEAD | tar -x -C "$FOLDER"
 
 grep -qF "$TEAM_MARKER" "$FOLDER/README.md"
 sed -i -e "/$TEAM_MARKER/{r $TEAM_FILE" -e 'd}' "$FOLDER/README.md"

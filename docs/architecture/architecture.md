@@ -1,6 +1,6 @@
 # Architecture
 
-What the system must do: [requirements](../requirements/requirements.md). How the method works, with a worked example: [design](../design/knowledge-base-design.md). Why each choice was made: [ADRs](../ADRs/).
+What the system must do: [the assignment](../assignment2.pdf). How the method works, with a worked example: [design](../design/knowledge-base-design.md). Why each choice was made: [ADRs](../ADRs/).
 
 ## Overview
 

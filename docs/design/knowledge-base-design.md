@@ -1,7 +1,7 @@
 # Design: word-prediction knowledge base
 
 **Status:** accepted on 2026-12-13, updated on 2026-12-14 with the results of the full run. How the code is organised: [architecture](../architecture/architecture.md).
-What the system must do: [requirements](../requirements/requirements.md). Why each choice was made: [ADRs](../ADRs/).
+What the system must do: [the assignment](../assignment2.pdf). Why each choice was made: [ADRs](../ADRs/).
 
 ## 1. What we compute
 
@@ -16,7 +16,7 @@ P(w1w2w3) = (T_r^01 + T_r^10) / (N * (N_r^0 + N_r^1))
 - `N_r^1`, `T_r^10`: the same with the parts swapped.
 - `N`: total occurrences of all kept trigrams in both parts.
 
-`r`, `N` and the 0/0 rule follow the lecturer's answer.
+`r`, `N` and the 0/0 rule follow the lecturer's answer to a student's email of 2026-12-02. The assignment does not define them.
 
 ## 2. What the input looks like
 
