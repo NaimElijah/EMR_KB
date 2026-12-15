@@ -12,8 +12,8 @@ import java.util.stream.Collectors;
 /**
  * The words whose trigrams are left out of the knowledge base.
  *
- * <p>The list is the one provided with the assignment, adjusted as described in
- * docs/ADRs/ADR-005-filter-words.md.
+ * <p>The list is the one provided with the assignment, adjusted as described in the notes on the
+ * implementation in the README.
  */
 public final class StopWords {
 

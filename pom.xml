@@ -13,7 +13,7 @@
   <description>MapReduce jobs that compute deleted-estimation probabilities of word trigrams.</description>
 
   <properties>
-    <!-- Java 17 and Hadoop 3.4.2 are what EMR 7.14 runs (docs/ADRs/ADR-006-run-on-emr-7-14.md). -->
+    <!-- Java 17 and Hadoop 3.4.2 are what EMR 7.14 runs. -->
     <maven.compiler.release>17</maven.compiler.release>
     <hadoop.version>3.4.2</hadoop.version>
     <aws.sdk.version>2.57.0</aws.sdk.version>

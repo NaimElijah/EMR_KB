@@ -18,7 +18,7 @@ class StopWordsTest {
 
     private static final Path PROVIDED_LIST = Path.of("docs", "eng-stopwords.txt");
 
-    /** Both sets are those of docs/ADRs/ADR-005-filter-words.md. */
+    /** Both sets are those listed in the notes on the implementation in the README. */
     private static final Set<String> ADDED_WORDS =
             Set.of(
                     "s", "t", "d", "ll", "ve", "m", "didn", "doesn", "isn", "wasn", "aren", "weren",

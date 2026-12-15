@@ -12,8 +12,7 @@ id_*
 rootkey*.csv
 
 # Names and student ids: they go into the submission zip, never into the public repository.
-team*.txt*
-!team.txt.example
+/team*
 /submission*/
 
 # Build output and local logs.

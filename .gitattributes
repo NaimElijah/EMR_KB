@@ -4,3 +4,7 @@
 
 *.gz binary
 *.pdf binary
+
+# Left out of the submission zip, which git archive builds.
+.gitattributes export-ignore
+.editorconfig export-ignore

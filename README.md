@@ -4,7 +4,7 @@
 
 Computes how likely each word is to follow two others, for all of Google Books American English, with MapReduce on Amazon EMR.
 
-[Design](docs/design/knowledge-base-design.md) · [Statistics](docs/reports/statistics.md) · [Analysis](docs/reports/analysis.md) · [Decisions](docs/ADRs/)
+[Design](docs/design/knowledge-base-design.md) · [Statistics](docs/reports/statistics.md) · [Analysis](docs/reports/analysis.md)
 
 </div>
 
@@ -79,7 +79,7 @@ This compiles the code, runs all tests (including all three jobs on real corpus 
 
 ### Run on EMR
 
-The cluster runs EMR 7.14.0, which has Hadoop 3.4.2 and Java 17, on `m4.large` machines ([why not Hadoop 2.6.0](docs/ADRs/ADR-006-run-on-emr-7-14.md)).
+The cluster runs EMR 7.14.0, which has Hadoop 3.4.2 and Java 17, on `m4.large` machines. The assignment uses Hadoop 2.6.0 and allows another version if 2.6.0 causes a problem: it is tied to old EMR releases and old Java versions.
 
 > [!WARNING]
 > This starts paid machines. Our full run of all four versions used 9 `m4.large` for 3 hours and cost about $3.50.
@@ -122,8 +122,9 @@ hadoop jar knowledge-base.jar dsp.knowledgebase.jobs.KnowledgeBase <job> [-D set
 
 ### Build the submission zip
 
+First create `team.txt`, a Markdown table: the header `| Username | Name | ID |`, then the line `|---|---|---|`, then one row per student. Then:
+
 ```bash
-cp team.txt.example team.txt   # then fill in usernames, names and ids
 bash scripts/package-submission.sh
 ```
 
@@ -134,10 +135,10 @@ The script needs Git Bash or Linux, and all changes committed. It writes `target
 - **`r` and `N`** are totals over both halves, and trigrams whose probability is 0/0 are left out. Both follow the lecturer's answer to a student's email of 2026-12-02. A trigram whose probability is 0 is kept.
 - **An input without a single kept trigram** stops the run with an error, because it is most likely not the 3-gram corpus.
 - **The two halves** are the books of even years and the books of odd years. Each book falls in one half, and the halves are almost equal (50.6% and 49.4%).
-- **Words** are lower-cased, and only trigrams of three English words are kept. A trigram with a stop word is removed. The list is the provided one with [documented changes](docs/ADRs/ADR-005-filter-words.md).
+- **Words** are lower-cased, and only trigrams of three English words are kept. A trigram with a stop word is removed. The list is the provided one with two changes. We added leftovers of contractions and function words it misses: s, t, d, ll, ve, m, didn, doesn, isn, wasn, aren, weren, couldn, wouldn, shouldn, hadn, haven, hasn, did, does, doing, having, shall, just, thou, thee, thy, thine, hath, ye. We removed words that carry meaning: bill, computer, cry, describe, detail, fire, interest, mill, serious, sincere, system, thick, thin.
 - **Local aggregation** happens inside the count mapper, which remembers one key at a time, and in a combiner in the join.
 - **Memory:** pairs holds nothing that grows with the corpus. Stripes holds the next words of one word pair at a time, at most 7,058 in the full run. No version holds a list of the trigrams with the same `r`.
-- **The join and sort jobs are shared**, because pairs and stripes are two ways of counting and the counting is done by then ([ADR-003](docs/ADRs/ADR-003-share-join-and-sort-jobs.md)).
+- **The join and sort jobs are shared**, because pairs and stripes are two ways of counting and the counting is done by then. The join key is the number `r`, so there is no word pair to build a stripe on.
 
 ## Results
 
@@ -165,7 +166,7 @@ In short, for the count job on the whole corpus:
 | `src/resources/stop-words.txt` | Our stop-word list |
 | `test/` | Tests, and 162,005 real corpus rows with results computed separately in Python |
 | `scripts/` | Launching, and packaging the submission |
-| `docs/` | The [assignment](docs/assignment2.pdf), [architecture](docs/architecture/architecture.md), design, decisions and reports |
+| `docs/` | The [assignment](docs/assignment2.pdf), the [design](docs/design/knowledge-base-design.md) and the reports |
 
 Code is formatted with `docker compose run --rm format`. The build fails if it is not.
 

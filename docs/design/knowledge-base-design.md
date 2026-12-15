@@ -1,7 +1,7 @@
 # Design: word-prediction knowledge base
 
-**Status:** accepted on 2026-12-13, updated on 2026-12-14 with the results of the full run. How the code is organised: [architecture](../architecture/architecture.md).
-What the system must do: [the assignment](../assignment2.pdf). Why each choice was made: [ADRs](../ADRs/).
+**Status:** accepted on 2026-12-13, updated on 2026-12-14 with the results of the full run.
+What the system must do: [the assignment](../assignment2.pdf).
 
 ## 1. What we compute
 
@@ -180,8 +180,8 @@ The Hadoop jobs are tested in local mode on this example and on 162,005 real row
 | Approach | Trade-off | Verdict |
 |---|---|---|
 | Shared join and sort (this design) | Stripes appear only in the count job | **Chosen.** Four job classes, no extra memory assumption |
-| Stripes keeps its own join: load the `r` sums into each mapper's memory | Skips two small shuffles (about 0.2 GB each), but adds a second memory assumption and two more jobs to write | Rejected, [ADR-002](../ADRs/ADR-002-reduce-side-join-on-r.md) |
-| Stripes keeps its own sort: merge stripes and sort them in reducer memory | Uses stripes in two jobs, but holds in memory what the shuffle sorts for free | Fallback if the course staff want it, [ADR-003](../ADRs/ADR-003-share-join-and-sort-jobs.md) |
+| Stripes keeps its own join: load the `r` sums into each mapper's memory | Skips two small shuffles (about 0.2 GB each), but adds a second memory assumption and two more jobs to write | Rejected |
+| Stripes keeps its own sort: merge stripes and sort them in reducer memory | Uses stripes in two jobs, but holds in memory what the shuffle sorts for free | Fallback if the course staff want it |
 
 ## 8. Known weakness
 

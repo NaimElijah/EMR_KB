@@ -4,7 +4,8 @@
 # JDK.
 #
 # The README in the zip must list our usernames, names and ids. They come from team.txt, which git
-# ignores, because the repository may be public. Copy team.txt.example to team.txt and fill it in.
+# ignores because the repository may be public. team.txt is a Markdown table: the header
+# | Username | Name | ID |, then the line |---|---|---|, then one row per student.
 set -euo pipefail
 
 readonly TEAM_FILE=team.txt
@@ -13,11 +14,12 @@ readonly FOLDER=target/submission
 readonly ARCHIVE=target/submission.zip
 
 if [[ ! -f $TEAM_FILE ]]; then
-  echo "Missing $TEAM_FILE: copy team.txt.example to $TEAM_FILE and fill it in." >&2
+  echo "Missing $TEAM_FILE: create it with a table of usernames, names and ids." >&2
   exit 1
 fi
-if grep -q '000000000' "$TEAM_FILE"; then
-  echo "$TEAM_FILE still has example ids." >&2
+if ! grep -qF '| Username | Name | ID |' "$TEAM_FILE" || ! grep -qxF '|---|---|---|' "$TEAM_FILE" \
+  || (( $(grep -c '^|' "$TEAM_FILE") < 3 )); then
+  echo "$TEAM_FILE needs the header, the line |---|---|---| and at least one student." >&2
   exit 1
 fi
 if [[ -n $(git status --porcelain) ]]; then

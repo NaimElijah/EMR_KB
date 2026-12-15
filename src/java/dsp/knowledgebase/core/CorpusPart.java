@@ -3,8 +3,9 @@ package dsp.knowledgebase.core;
 /**
  * The two parts of the corpus that deleted estimation compares.
  *
- * <p>The corpus is split by publication year, so each book falls entirely in one part (see
- * docs/ADRs/ADR-001-split-corpus-by-year-parity.md).
+ * <p>The corpus is split by publication year, so each book falls entirely in one part. Splitting
+ * the file in the middle instead would put all rows of a trigram in the same part, and every
+ * trigram would occur 0 times in the other part.
  */
 public enum CorpusPart {
     /** Part 0 of the formula. */

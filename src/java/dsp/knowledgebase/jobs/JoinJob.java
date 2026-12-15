@@ -25,7 +25,7 @@ import org.apache.hadoop.mapreduce.lib.output.SequenceFileOutputFormat;
  * <p>A trigram that occurs r times needs the sums N_r^0 + N_r^1 and T_r^01 + T_r^10. This is a join
  * on r in the reducer: the sums and the trigrams go to the same reduce call, and the key sorts the
  * sums first. The reducer then knows the probability before the first trigram arrives, and holds
- * only two numbers (see docs/ADRs/ADR-002-reduce-side-join-on-r.md).
+ * only two numbers. No list of the trigrams of one r is ever held in memory.
  *
  * <p>Input: the output of a count job. Output: {@link RankedTrigram}, not sorted yet.
  */
