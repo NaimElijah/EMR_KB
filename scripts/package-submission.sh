@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Builds target/submission.zip from the last commit, plus the output files in output/ if that folder
-# exists. Run it from the project folder, in Git Bash or on Linux. Needs git and the jar tool of any
-# JDK.
+# Builds target/submission.zip from the last commit. The output is not included: it is too large for
+# the submission, and the README links to it on S3. Run it from the project folder, in Git Bash or on
+# Linux. Needs git and the jar tool of any JDK.
 #
 # The README in the zip must list our usernames, names and ids. They come from team.txt, which git
 # ignores because the repository may be public. team.txt is a Markdown table: the header
@@ -33,10 +33,6 @@ git archive HEAD | tar -x -C "$FOLDER"
 
 grep -qF "$TEAM_MARKER" "$FOLDER/README.md"
 sed -i -e "/$TEAM_MARKER/{r $TEAM_FILE" -e 'd}' "$FOLDER/README.md"
-
-if [[ -d output ]]; then
-  cp -r output "$FOLDER/"
-fi
 
 jar --create --no-manifest --file "$ARCHIVE" -C "$FOLDER" .
 echo "Created $ARCHIVE ($(du -h "$ARCHIVE" | cut -f1))"

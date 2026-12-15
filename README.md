@@ -30,9 +30,7 @@ It does not predict words itself, and it does not estimate trigrams that are mis
 
 ## Output
 
-The output of the full run is in the `output/` folder of the submitted zip: 16 text files that form one sorted list when read in order. It is too large for the repository.
-
-The same list is on S3, once from pairs and once from stripes. Only the borders between the 16 files differ, because the sort job chooses them from a random sample. The bucket is private, so opening these links needs access to our AWS account.
+The output of the full run is on S3, once from pairs and once from stripes: 16 text files each, which form one sorted list when read in order. It is too large for the submission zip. The two lists are the same. Only the borders between the 16 files differ, because the sort job chooses them from a random sample. The bucket is private, so opening these links needs access to our AWS account.
 
 | Version | Location |
 |---|---|
@@ -128,7 +126,7 @@ First create `team.txt`, a Markdown table: the header `| Username | Name | ID |`
 bash scripts/package-submission.sh
 ```
 
-The script needs Git Bash or Linux, and all changes committed. It writes `target/submission.zip` with the sources, the reports, the README with the team's details, and the files in `output/` if that folder exists. Git ignores `team.txt` and `output/`.
+The script needs Git Bash or Linux, and all changes committed. It writes `target/submission.zip` with the sources, the reports and the README with the team's details. Git ignores `team.txt`.
 
 ## Notes on the implementation
 
